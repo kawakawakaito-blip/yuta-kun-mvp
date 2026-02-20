@@ -1,0 +1,10 @@
+# デフォルトは LF に正規化
+* text=auto eol=lf
+
+# シェルスクリプトは必ず LF（CRLF だと bash で実行不可）
+*.sh text eol=lf
+
+# Windows バイナリ
+*.png binary
+*.jpg binary
+*.ico binary
