@@ -17,7 +17,7 @@ export default function RowButton({ row, onSelect }: RowButtonProps) {
         min-h-[60px] w-full
         rounded-xl border-2 border-black
         bg-white text-black
-        text-xl font-bold
+        text-3xl font-bold
         select-none
         transition-colors duration-75
         active:bg-black active:text-white
@@ -25,7 +25,7 @@ export default function RowButton({ row, onSelect }: RowButtonProps) {
       "
       aria-label={`${row.label}を選択`}
     >
-      {row.label}
+      {row.label.replace('行', '')}
     </button>
   );
 }

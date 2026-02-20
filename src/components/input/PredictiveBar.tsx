@@ -13,14 +13,14 @@ export default function PredictiveBar({
 }: PredictiveBarProps) {
   if (predictions.length === 0) {
     return (
-      <div className="flex flex-col gap-2 min-h-[100px] items-center justify-center">
-        <p className="text-sm text-gray-300">予測候補なし</p>
+      <div className="flex h-full items-center justify-center">
+        <p className="text-xl text-gray-300">予測候補なし</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2" aria-label="予測変換候補">
+    <div className="flex h-full flex-col gap-2" aria-label="予測変換候補">
       {predictions.map((pred) => (
         <button
           key={pred}
@@ -30,10 +30,10 @@ export default function PredictiveBar({
             onSelect(pred);
           }}
           className="
-            flex w-full items-center justify-start px-4
-            min-h-[52px] rounded-xl
+            flex flex-1 w-full items-center justify-start px-5
+            min-h-[70px] rounded-xl
             border-2 border-blue-400 bg-blue-50 text-blue-900
-            text-lg font-bold
+            text-2xl font-bold
             select-none
             transition-colors duration-75
             active:bg-blue-600 active:text-white active:border-blue-600

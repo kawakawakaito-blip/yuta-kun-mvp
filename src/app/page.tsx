@@ -48,15 +48,17 @@ export default function Home() {
         {/* テキスト表示 */}
         <InputDisplay text={state.composedText} />
 
-        {/* 予測変換候補 */}
-        <PredictiveBar
-          predictions={predictions}
-          onSelect={selectPrediction}
-          onLatentStart={setLatentStart}
-        />
+        {/* 予測変換候補（残り縦幅をすべて使う） */}
+        <div className="flex-1 min-h-0">
+          <PredictiveBar
+            predictions={predictions}
+            onSelect={selectPrediction}
+            onLatentStart={setLatentStart}
+          />
+        </div>
 
         {/* 操作ボタン群 */}
-        <div className="flex flex-col gap-2 mt-auto">
+        <div className="flex flex-col gap-2 shrink-0">
           {/* バックスペース */}
           <button
             type="button"
@@ -64,9 +66,9 @@ export default function Home() {
             disabled={state.composedText.length === 0}
             className="
               flex w-full items-center justify-center
-              min-h-[60px] rounded-xl
+              min-h-[64px] rounded-xl
               border-2 border-red-400 bg-red-50 text-red-700
-              text-xl font-bold
+              text-2xl font-bold
               select-none
               transition-colors duration-75
               active:bg-red-600 active:text-white active:border-red-600
@@ -87,7 +89,7 @@ export default function Home() {
               flex w-full items-center justify-center
               min-h-[52px] rounded-xl
               border-2 border-gray-300 bg-gray-50 text-gray-500
-              text-base font-bold
+              text-xl font-bold
               select-none
               transition-colors duration-75
               active:bg-gray-200 active:text-gray-800

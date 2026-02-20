@@ -10,8 +10,8 @@ export const KANA_ROWS: KanaRow[] = [
   { id: 'ma',   label: 'ま行', characters: ['ま', 'み', 'む', 'め', 'も'] },
   { id: 'ya',   label: 'や行', characters: ['や', 'ゆ', 'よ'] },
   { id: 'ra',   label: 'ら行', characters: ['ら', 'り', 'る', 'れ', 'ろ'] },
-  { id: 'wa',   label: 'わ行', characters: ['わ', 'を', 'ん'] },
   { id: 'daku', label: '゛゜', characters: ['゛', '゜'], special: true },
+  { id: 'wa',   label: 'わ行', characters: ['わ', 'を', 'ん'] },
   { id: 'sym',  label: '記号', characters: ['。', '、', '！', '？', '〜'] },
 ];
 
