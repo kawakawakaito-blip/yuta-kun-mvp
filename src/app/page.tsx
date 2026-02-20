@@ -1,65 +1,114 @@
-import Image from "next/image";
+'use client';
+
+import { useEffect } from 'react';
+import { useKeyboardState } from '@/hooks/useKeyboardState';
+import KeyboardLayout from '@/components/keyboard/KeyboardLayout';
+import CharacterOverlay from '@/components/keyboard/CharacterOverlay';
+import InputDisplay from '@/components/input/InputDisplay';
+import PredictiveBar from '@/components/input/PredictiveBar';
 
 export default function Home() {
+  const {
+    state,
+    predictions,
+    selectRow,
+    selectChar,
+    cancel,
+    backspace,
+    clear,
+    selectPrediction,
+    setLatentStart,
+  } = useKeyboardState();
+
+  // 予測候補が更新されたら潜時計測を開始
+  useEffect(() => {
+    if (predictions.length > 0) {
+      setLatentStart();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [predictions.length, state.composedText]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="flex h-screen w-screen overflow-hidden bg-white">
+      {/* ─── 左パネル: キーボード（70%） ─── */}
+      <section
+        className="flex h-full flex-col border-r-2 border-gray-200"
+        style={{ width: '70%' }}
+        aria-label="文字盤パネル"
+      >
+        <KeyboardLayout onRowSelect={selectRow} />
+      </section>
+
+      {/* ─── 右パネル: テキスト表示・予測変換・操作（30%） ─── */}
+      <section
+        className="flex h-full flex-col gap-3 p-3"
+        style={{ width: '30%' }}
+        aria-label="入力・予測パネル"
+      >
+        {/* テキスト表示 */}
+        <InputDisplay text={state.composedText} />
+
+        {/* 予測変換候補 */}
+        <PredictiveBar
+          predictions={predictions}
+          onSelect={selectPrediction}
+          onLatentStart={setLatentStart}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* 操作ボタン群 */}
+        <div className="flex flex-col gap-2 mt-auto">
+          {/* バックスペース */}
+          <button
+            type="button"
+            onClick={backspace}
+            disabled={state.composedText.length === 0}
+            className="
+              flex w-full items-center justify-center
+              min-h-[60px] rounded-xl
+              border-2 border-red-400 bg-red-50 text-red-700
+              text-xl font-bold
+              select-none
+              transition-colors duration-75
+              active:bg-red-600 active:text-white active:border-red-600
+              disabled:opacity-30 disabled:cursor-not-allowed
+              focus:outline-none focus-visible:ring-4 focus-visible:ring-red-400
+            "
+            aria-label="1文字削除"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            ⌫ 1文字削除
+          </button>
+
+          {/* 全消去 */}
+          <button
+            type="button"
+            onClick={clear}
+            disabled={state.composedText.length === 0}
+            className="
+              flex w-full items-center justify-center
+              min-h-[52px] rounded-xl
+              border-2 border-gray-300 bg-gray-50 text-gray-500
+              text-base font-bold
+              select-none
+              transition-colors duration-75
+              active:bg-gray-200 active:text-gray-800
+              disabled:opacity-30 disabled:cursor-not-allowed
+              focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-400
+            "
+            aria-label="全て消去"
           >
-            Documentation
-          </a>
+            全て消去
+          </button>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* ─── 文字選択オーバーレイ ─── */}
+      {state.phase === 'rowSelected' && state.selectedRow && (
+        <CharacterOverlay
+          row={state.selectedRow}
+          onSelectChar={selectChar}
+          onCancel={cancel}
+        />
+      )}
+    </main>
   );
 }

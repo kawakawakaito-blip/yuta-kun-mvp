@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  /* Noto Sans JP を sans のデフォルトに設定 */
+  --font-sans: var(--font-noto-sans-jp), ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #000000;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* 医療向けアプリ: ダークモード無効 */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-sans);
+  /* スクロール禁止（画面固定） */
+  overflow: hidden;
+  /* ダブルタップズームを防止 */
+  touch-action: manipulation;
+}
+
+/* iOS タップ時のハイライトを除去（代わりに active: スタイルで対応） */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* テキスト選択を無効化（誤操作防止） */
+button, [role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
 }
