@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useKeyboardState } from '@/hooks/useKeyboardState';
+import { useSpeech } from '@/hooks/useSpeech';
 import KeyboardLayout from '@/components/keyboard/KeyboardLayout';
 import CharacterOverlay from '@/components/keyboard/CharacterOverlay';
 import InputDisplay from '@/components/input/InputDisplay';
@@ -19,6 +20,8 @@ export default function Home() {
     selectPrediction,
     setLatentStart,
   } = useKeyboardState();
+
+  const { speak, stop, speaking } = useSpeech();
 
   // 予測候補が更新されたら潜時計測を開始
   useEffect(() => {
@@ -59,6 +62,29 @@ export default function Home() {
 
         {/* 操作ボタン群 */}
         <div className="flex flex-col gap-2 shrink-0">
+          {/* 読み上げ */}
+          <button
+            type="button"
+            onClick={() => speaking ? stop() : speak(state.composedText)}
+            disabled={state.composedText.length === 0}
+            className={`
+              flex w-full items-center justify-center
+              min-h-[64px] rounded-xl
+              text-2xl font-bold
+              select-none border-2
+              transition-colors duration-75
+              disabled:opacity-30 disabled:cursor-not-allowed
+              focus:outline-none focus-visible:ring-4 focus-visible:ring-green-400
+              ${speaking
+                ? 'bg-green-600 text-white border-green-600 active:bg-green-700'
+                : 'bg-green-50 text-green-700 border-green-400 active:bg-green-600 active:text-white active:border-green-600'
+              }
+            `}
+            aria-label={speaking ? '読み上げ停止' : 'テキストを読み上げ'}
+          >
+            {speaking ? '⏹ 停止' : '▶ 読み上げ'}
+          </button>
+
           {/* バックスペース */}
           <button
             type="button"
