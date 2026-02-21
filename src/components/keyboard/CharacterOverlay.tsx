@@ -25,7 +25,8 @@ const FLICK_POSITIONS: { x: number; y: number }[] = [
   { x:    0, y:  220 }, // 下
 ];
 
-const BUTTON_SIZE = 170; // px
+const BUTTON_SIZE = 170; // px - 視覚的なボタンサイズ
+const HIT_SIZE    = 220; // px - タップ判定エリア（隣ボタンまでの距離と同じ = ほぼ隙間なし）
 
 function FlowerLayout({
   characters,
@@ -34,8 +35,8 @@ function FlowerLayout({
   characters: string[];
   onSelect: (char: string) => void;
 }) {
-  // 中央＋上下左右が収まるコンテナサイズ
-  const containerSize = 220 * 2 + BUTTON_SIZE * 2; // 780px
+  // 中央＋上下左右のヒットエリアが収まるコンテナサイズ
+  const containerSize = 220 * 2 + HIT_SIZE * 2; // 880px
 
   return (
     <div
@@ -47,32 +48,56 @@ function FlowerLayout({
         if (!pos) return null;
 
         return (
-          <button
+          /**
+           * 透明なヒットエリア (HIT_SIZE × HIT_SIZE)
+           * - クリックを止めて文字選択を実行（背景キャンセルが発動しないよう stopPropagation）
+           * - 隣ボタンとのギャップがほぼ 0 なので「アイコン近く」はすべてこのエリアで捕捉
+           */
+          <div
             key={char}
-            type="button"
-            onClick={() => onSelect(char)}
+            role="button"
+            tabIndex={0}
             aria-label={`${char}を入力`}
+            onClick={(e) => { e.stopPropagation(); onSelect(char); }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation();
+                onSelect(char);
+              }
+            }}
             style={{
               position: 'absolute',
               left: '50%',
               top: '50%',
-              width: BUTTON_SIZE,
-              height: BUTTON_SIZE,
+              width: HIT_SIZE,
+              height: HIT_SIZE,
               transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
             }}
-            className="
-              flex items-center justify-center
-              rounded-2xl border-2 border-black
-              bg-white text-black
-              text-5xl font-bold
-              select-none shadow-lg
-              transition-colors duration-75
-              active:bg-black active:text-white
-              focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500
-            "
           >
-            {char}
-          </button>
+            {/* 視覚ボタン (BUTTON_SIZE × BUTTON_SIZE) */}
+            <button
+              type="button"
+              aria-hidden="true"
+              tabIndex={-1}
+              style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
+              className="
+                flex items-center justify-center
+                rounded-2xl border-2 border-black
+                bg-white text-black
+                text-5xl font-bold
+                select-none shadow-lg
+                transition-colors duration-75
+                active:bg-black active:text-white
+                focus:outline-none
+              "
+            >
+              {char}
+            </button>
+          </div>
         );
       })}
     </div>
@@ -87,44 +112,34 @@ export default function CharacterOverlay({
   if (typeof document === 'undefined') return null;
 
   const overlay = (
+    /**
+     * 背景全体をタップ = キャンセル
+     * 文字ボタンのヒットエリアは stopPropagation しているので
+     * 文字タップでここには伝播しない
+     */
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`${row.label}の文字選択`}
+      onClick={onCancel}
       className="
         fixed inset-0 z-50
         flex flex-col items-center justify-center gap-6
         bg-black/75
       "
     >
-      {/* 行ラベル */}
-      <p className="text-white text-lg font-bold tracking-widest opacity-80">
+      {/* 行ラベル（pointer-events-none でタップをすり抜けて背景キャンセルへ） */}
+      <p className="text-white text-lg font-bold tracking-widest opacity-80 pointer-events-none select-none">
         {row.label}
       </p>
 
       {/* 花形レイアウト */}
       <FlowerLayout characters={row.characters} onSelect={onSelectChar} />
 
-      {/* キャンセルボタン（下部） */}
-      <button
-        type="button"
-        onClick={onCancel}
-        className="
-          flex items-center justify-center
-          min-h-[80px] px-12 rounded-full
-          bg-white/20 text-white
-          border-2 border-white/40
-          text-xl font-bold
-          select-none backdrop-blur-sm
-          transition-all duration-150
-          hover:ring-4 hover:ring-white hover:ring-offset-2 hover:bg-white/30 hover:scale-105
-          focus:outline-none focus:ring-4 focus:ring-white focus:ring-offset-2 focus:bg-white/30 focus:scale-105
-          active:scale-95 active:bg-white/40
-        "
-        aria-label="キャンセル"
-      >
-        ✕ キャンセル
-      </button>
+      {/* ヒントテキスト */}
+      <p className="text-white/50 text-sm pointer-events-none select-none">
+        文字以外でキャンセル
+      </p>
     </div>
   );
 
