@@ -8,6 +8,8 @@ import { useLearnedHistory } from '@/hooks/useLearnedHistory';
 import KeyboardLayout from '@/components/keyboard/KeyboardLayout';
 import CharacterOverlay from '@/components/keyboard/CharacterOverlay';
 import PhraseBoard from '@/components/phrases/PhraseBoard';
+import PhrasesModal from '@/components/phrases/PhrasesModal';
+import { useCustomPhrases } from '@/hooks/useCustomPhrases';
 import InputDisplay from '@/components/input/InputDisplay';
 import PredictiveBar from '@/components/input/PredictiveBar';
 import CustomDictModal from '@/components/CustomDictModal';
@@ -29,7 +31,9 @@ export default function Home() {
   const { entries, addEntry, removeEntry, searchByReading } = useCustomDictionary();
   const { addToHistory, searchHistory } = useLearnedHistory();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isPhraseModalOpen, setIsPhraseModalOpen] = useState(false);
   const [mode, setMode] = useState<'input' | 'phrase'>('input');
+  const { phrases, addPhrase, removePhrase } = useCustomPhrases();
 
   const predictions = useMemo(() => {
     const custom = searchByReading(state.composedText).map((e) => e.word);
@@ -64,7 +68,11 @@ export default function Home() {
         {mode === 'input' ? (
           <KeyboardLayout onRowSelect={selectRow} />
         ) : (
-          <PhraseBoard onSelect={handlePhraseSelect} />
+          <PhraseBoard
+            phrases={phrases}
+            onSelect={handlePhraseSelect}
+            onOpenSettings={() => setIsPhraseModalOpen(true)}
+          />
         )}
       </section>
 
@@ -236,6 +244,15 @@ export default function Home() {
           onCancel={cancel}
         />
       )}
+
+      {/* ─── 定型文設定モーダル ─── */}
+      <PhrasesModal
+        isOpen={isPhraseModalOpen}
+        onClose={() => setIsPhraseModalOpen(false)}
+        phrases={phrases}
+        onAdd={addPhrase}
+        onRemove={removePhrase}
+      />
 
       {/* ─── カスタム辞書モーダル ─── */}
       <CustomDictModal
