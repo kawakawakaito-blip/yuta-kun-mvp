@@ -7,6 +7,7 @@ import { useCustomDictionary } from '@/hooks/useCustomDictionary';
 import { useLearnedHistory } from '@/hooks/useLearnedHistory';
 import KeyboardLayout from '@/components/keyboard/KeyboardLayout';
 import CharacterOverlay from '@/components/keyboard/CharacterOverlay';
+import PhraseBoard from '@/components/phrases/PhraseBoard';
 import InputDisplay from '@/components/input/InputDisplay';
 import PredictiveBar from '@/components/input/PredictiveBar';
 import CustomDictModal from '@/components/CustomDictModal';
@@ -28,6 +29,7 @@ export default function Home() {
   const { entries, addEntry, removeEntry, searchByReading } = useCustomDictionary();
   const { addToHistory, searchHistory } = useLearnedHistory();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [mode, setMode] = useState<'input' | 'phrase'>('input');
 
   const predictions = useMemo(() => {
     const custom = searchByReading(state.composedText).map((e) => e.word);
@@ -35,6 +37,13 @@ export default function Home() {
     const mock = mockPredictions.filter((m) => !custom.includes(m) && !learned.includes(m));
     return [...custom, ...learned, ...mock].slice(0, 4);
   }, [state.composedText, mockPredictions, searchByReading, searchHistory]);
+
+  // 定型文を選択したら composedText にセットして即座に読み上げ
+  const handlePhraseSelect = (text: string) => {
+    selectPrediction(text);
+    addToHistory(text);
+    speak(text);
+  };
 
   // 予測候補が更新されたら潜時計測を開始
   useEffect(() => {
@@ -46,13 +55,17 @@ export default function Home() {
 
   return (
     <main className="flex h-screen w-screen overflow-hidden bg-white">
-      {/* ─── 左パネル: キーボード（70%） ─── */}
+      {/* ─── 左パネル: キーボード or 定型文（70%） ─── */}
       <section
         className="flex h-full flex-col border-r-2 border-gray-200"
         style={{ width: '70%' }}
-        aria-label="文字盤パネル"
+        aria-label={mode === 'input' ? '文字盤パネル' : '定型文パネル'}
       >
-        <KeyboardLayout onRowSelect={selectRow} />
+        {mode === 'input' ? (
+          <KeyboardLayout onRowSelect={selectRow} />
+        ) : (
+          <PhraseBoard onSelect={handlePhraseSelect} />
+        )}
       </section>
 
       {/* ─── 右パネル: テキスト表示・予測変換・操作（30%） ─── */}
@@ -61,6 +74,50 @@ export default function Home() {
         style={{ width: '30%' }}
         aria-label="入力・予測パネル"
       >
+        {/* モード切替タブ */}
+        <div className="flex gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMode('input')}
+            className={`
+              flex flex-1 items-center justify-center
+              min-h-[56px] rounded-xl border-2
+              text-lg font-bold select-none
+              transition-all duration-150
+              focus:outline-none focus:ring-4 focus:ring-offset-2
+              active:scale-95
+              ${mode === 'input'
+                ? 'bg-blue-500 text-white border-blue-500 focus:ring-blue-400'
+                : 'bg-white text-gray-500 border-gray-300 hover:bg-gray-50 hover:scale-105 focus:ring-gray-400'
+              }
+            `}
+            aria-pressed={mode === 'input'}
+            aria-label="入力モード"
+          >
+            ⌨️ 入力
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('phrase')}
+            className={`
+              flex flex-1 items-center justify-center
+              min-h-[56px] rounded-xl border-2
+              text-lg font-bold select-none
+              transition-all duration-150
+              focus:outline-none focus:ring-4 focus:ring-offset-2
+              active:scale-95
+              ${mode === 'phrase'
+                ? 'bg-blue-500 text-white border-blue-500 focus:ring-blue-400'
+                : 'bg-white text-gray-500 border-gray-300 hover:bg-gray-50 hover:scale-105 focus:ring-gray-400'
+              }
+            `}
+            aria-pressed={mode === 'phrase'}
+            aria-label="定型文モード"
+          >
+            💬 定型文
+          </button>
+        </div>
+
         {/* テキスト表示 */}
         <InputDisplay text={state.composedText} />
 
