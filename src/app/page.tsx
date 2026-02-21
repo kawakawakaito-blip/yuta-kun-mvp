@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useKeyboardState } from '@/hooks/useKeyboardState';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useCustomDictionary } from '@/hooks/useCustomDictionary';
+import { useLearnedHistory } from '@/hooks/useLearnedHistory';
 import KeyboardLayout from '@/components/keyboard/KeyboardLayout';
 import CharacterOverlay from '@/components/keyboard/CharacterOverlay';
 import InputDisplay from '@/components/input/InputDisplay';
@@ -25,13 +26,15 @@ export default function Home() {
 
   const { speak, stop, speaking } = useSpeech();
   const { entries, addEntry, removeEntry, searchByReading } = useCustomDictionary();
+  const { addToHistory, searchHistory } = useLearnedHistory();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const predictions = useMemo(() => {
     const custom = searchByReading(state.composedText).map((e) => e.word);
-    const mock = mockPredictions.filter((m) => !custom.includes(m));
-    return [...custom, ...mock].slice(0, 4);
-  }, [state.composedText, mockPredictions, searchByReading]);
+    const learned = searchHistory(state.composedText).filter((w) => !custom.includes(w));
+    const mock = mockPredictions.filter((m) => !custom.includes(m) && !learned.includes(m));
+    return [...custom, ...learned, ...mock].slice(0, 4);
+  }, [state.composedText, mockPredictions, searchByReading, searchHistory]);
 
   // 予測候補が更新されたら潜時計測を開始
   useEffect(() => {
@@ -75,7 +78,14 @@ export default function Home() {
           {/* 読み上げ */}
           <button
             type="button"
-            onClick={() => speaking ? stop() : speak(state.composedText)}
+            onClick={() => {
+              if (speaking) {
+                stop();
+              } else {
+                addToHistory(state.composedText);
+                speak(state.composedText);
+              }
+            }}
             disabled={state.composedText.length === 0}
             className={`
               flex w-full items-center justify-center
