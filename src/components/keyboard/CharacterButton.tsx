@@ -17,9 +17,10 @@ export default function CharacterButton({ char, onSelect }: CharacterButtonProps
         bg-white text-black
         text-3xl font-bold
         select-none
-        transition-colors duration-75
-        active:bg-black active:text-white
-        focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500
+        transition-all duration-150
+        hover:ring-4 hover:ring-blue-500 hover:ring-offset-2 hover:bg-blue-50 hover:scale-105
+        focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 focus:bg-blue-50 focus:scale-105
+        active:scale-95 active:bg-black active:text-white
       "
       aria-label={`${char}を入力`}
     >

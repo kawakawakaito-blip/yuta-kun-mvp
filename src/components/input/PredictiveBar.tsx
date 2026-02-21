@@ -31,13 +31,14 @@ export default function PredictiveBar({
           }}
           className="
             flex flex-1 w-full items-center justify-start px-5
-            min-h-[70px] rounded-xl
+            min-h-[80px] rounded-xl
             border-2 border-blue-400 bg-blue-50 text-blue-900
             text-2xl font-bold
             select-none
-            transition-colors duration-75
-            active:bg-blue-600 active:text-white active:border-blue-600
-            focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500
+            transition-all duration-150
+            hover:ring-4 hover:ring-blue-500 hover:ring-offset-2 hover:bg-blue-100 hover:scale-105
+            focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 focus:bg-blue-100 focus:scale-105
+            active:scale-95 active:bg-blue-600 active:text-white active:border-blue-600
           "
           aria-label={`「${pred}」を入力`}
         >

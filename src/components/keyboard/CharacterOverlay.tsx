@@ -111,14 +111,15 @@ export default function CharacterOverlay({
         onClick={onCancel}
         className="
           flex items-center justify-center
-          min-h-[60px] px-12 rounded-full
+          min-h-[80px] px-12 rounded-full
           bg-white/20 text-white
           border-2 border-white/40
           text-xl font-bold
           select-none backdrop-blur-sm
-          transition-colors duration-75
-          active:bg-white/40
-          focus:outline-none focus-visible:ring-4 focus-visible:ring-white
+          transition-all duration-150
+          hover:ring-4 hover:ring-white hover:ring-offset-2 hover:bg-white/30 hover:scale-105
+          focus:outline-none focus:ring-4 focus:ring-white focus:ring-offset-2 focus:bg-white/30 focus:scale-105
+          active:scale-95 active:bg-white/40
         "
         aria-label="キャンセル"
       >

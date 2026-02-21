@@ -1,17 +1,19 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useKeyboardState } from '@/hooks/useKeyboardState';
 import { useSpeech } from '@/hooks/useSpeech';
+import { useCustomDictionary } from '@/hooks/useCustomDictionary';
 import KeyboardLayout from '@/components/keyboard/KeyboardLayout';
 import CharacterOverlay from '@/components/keyboard/CharacterOverlay';
 import InputDisplay from '@/components/input/InputDisplay';
 import PredictiveBar from '@/components/input/PredictiveBar';
+import CustomDictModal from '@/components/CustomDictModal';
 
 export default function Home() {
   const {
     state,
-    predictions,
+    predictions: mockPredictions,
     selectRow,
     selectChar,
     cancel,
@@ -22,6 +24,14 @@ export default function Home() {
   } = useKeyboardState();
 
   const { speak, stop, speaking } = useSpeech();
+  const { entries, addEntry, removeEntry, searchByReading } = useCustomDictionary();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const predictions = useMemo(() => {
+    const custom = searchByReading(state.composedText).map((e) => e.word);
+    const mock = mockPredictions.filter((m) => !custom.includes(m));
+    return [...custom, ...mock].slice(0, 4);
+  }, [state.composedText, mockPredictions, searchByReading]);
 
   // 予測候補が更新されたら潜時計測を開始
   useEffect(() => {
@@ -69,15 +79,16 @@ export default function Home() {
             disabled={state.composedText.length === 0}
             className={`
               flex w-full items-center justify-center
-              min-h-[64px] rounded-xl
+              min-h-[80px] rounded-xl
               text-2xl font-bold
               select-none border-2
-              transition-colors duration-75
+              transition-all duration-150
               disabled:opacity-30 disabled:cursor-not-allowed
-              focus:outline-none focus-visible:ring-4 focus-visible:ring-green-400
+              focus:outline-none focus:ring-4 focus:ring-offset-2
+              hover:scale-105 active:scale-95
               ${speaking
-                ? 'bg-green-600 text-white border-green-600 active:bg-green-700'
-                : 'bg-green-50 text-green-700 border-green-400 active:bg-green-600 active:text-white active:border-green-600'
+                ? 'bg-green-600 text-white border-green-600 hover:ring-green-500 hover:bg-green-700 focus:ring-green-500 active:bg-green-700'
+                : 'bg-green-50 text-green-700 border-green-400 hover:ring-green-400 hover:bg-green-100 focus:ring-green-400 active:bg-green-600 active:text-white active:border-green-600'
               }
             `}
             aria-label={speaking ? '読み上げ停止' : 'テキストを読み上げ'}
@@ -92,14 +103,15 @@ export default function Home() {
             disabled={state.composedText.length === 0}
             className="
               flex w-full items-center justify-center
-              min-h-[64px] rounded-xl
+              min-h-[80px] rounded-xl
               border-2 border-red-400 bg-red-50 text-red-700
               text-2xl font-bold
               select-none
-              transition-colors duration-75
-              active:bg-red-600 active:text-white active:border-red-600
+              transition-all duration-150
+              hover:ring-4 hover:ring-red-400 hover:ring-offset-2 hover:bg-red-100 hover:scale-105
+              focus:outline-none focus:ring-4 focus:ring-red-400 focus:ring-offset-2
+              active:scale-95 active:bg-red-600 active:text-white active:border-red-600
               disabled:opacity-30 disabled:cursor-not-allowed
-              focus:outline-none focus-visible:ring-4 focus-visible:ring-red-400
             "
             aria-label="1文字削除"
           >
@@ -113,18 +125,38 @@ export default function Home() {
             disabled={state.composedText.length === 0}
             className="
               flex w-full items-center justify-center
-              min-h-[52px] rounded-xl
+              min-h-[80px] rounded-xl
               border-2 border-gray-300 bg-gray-50 text-gray-500
               text-xl font-bold
               select-none
-              transition-colors duration-75
-              active:bg-gray-200 active:text-gray-800
+              transition-all duration-150
+              hover:ring-4 hover:ring-gray-400 hover:ring-offset-2 hover:bg-gray-100 hover:scale-105
+              focus:outline-none focus:ring-4 focus:ring-gray-400 focus:ring-offset-2
+              active:scale-95 active:bg-gray-200 active:text-gray-800
               disabled:opacity-30 disabled:cursor-not-allowed
-              focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-400
             "
             aria-label="全て消去"
           >
             全て消去
+          </button>
+
+          {/* カスタム辞書設定ボタン */}
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="
+              flex items-center justify-center self-end
+              min-h-[48px] min-w-[48px] px-4 rounded-xl
+              bg-gray-100 text-gray-500 text-base font-bold
+              select-none
+              transition-all duration-150
+              hover:ring-4 hover:ring-gray-400 hover:ring-offset-2 hover:bg-gray-200 hover:scale-105
+              focus:outline-none focus:ring-4 focus:ring-gray-400 focus:ring-offset-2
+              active:scale-95 active:bg-gray-300
+            "
+            aria-label="カスタム辞書の設定"
+          >
+            ⚙️
           </button>
         </div>
       </section>
@@ -137,6 +169,15 @@ export default function Home() {
           onCancel={cancel}
         />
       )}
+
+      {/* ─── カスタム辞書モーダル ─── */}
+      <CustomDictModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        entries={entries}
+        onAdd={addEntry}
+        onRemove={removeEntry}
+      />
     </main>
   );
 }

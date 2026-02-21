@@ -11,7 +11,7 @@ interface KeyboardLayoutProps {
 export default function KeyboardLayout({ onRowSelect }: KeyboardLayoutProps) {
   return (
     <div
-      className="grid h-full gap-2 p-2"
+      className="grid h-full gap-6 p-6"
       style={{ gridTemplateColumns: 'repeat(3, 1fr)', gridTemplateRows: 'repeat(4, 1fr)' }}
       aria-label="文字盤"
     >
